@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ProductionOrder } from "@/types/order";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "./StatusBadge";
 
@@ -43,19 +43,15 @@ export function OrdersTable({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1000px] border-collapse text-sm">
+        <table className="w-full min-w-[800px] border-collapse text-sm">
           <thead>
             <tr className="bg-surface text-left text-[11px] uppercase tracking-wider text-muted-foreground">
               <th className="px-4 py-2.5 font-semibold">Order Number</th>
               <th className="px-4 py-2.5 font-semibold">Part Number</th>
-              <th className="px-4 py-2.5 font-semibold">Planned Date</th>
               <th className="px-4 py-2.5 text-right font-semibold">Planned Qty</th>
               <th className="px-4 py-2.5 text-right font-semibold">Reported Qty</th>
-              <th className="px-4 py-2.5 text-right font-semibold">Scrapped Qty</th>
               <th className="px-4 py-2.5 text-right font-semibold">Backlog</th>
               <th className="px-4 py-2.5 font-semibold">Status</th>
-              <th className="px-4 py-2.5 font-semibold">Progress</th>
-              <th className="w-10 px-4 py-2.5" />
             </tr>
           </thead>
           <tbody>
@@ -68,17 +64,11 @@ export function OrdersTable({
                 >
                   <td className="px-4 py-3 font-medium text-foreground">{order.orderNumber}</td>
                   <td className="px-4 py-3 text-muted-foreground">{order.partNumber}</td>
-                  <td className="tabular px-4 py-3 text-muted-foreground">
-                    {formatDate(order.plannedDate)}
-                  </td>
                   <td className="tabular px-4 py-3 text-right text-foreground">
                     {formatNumber(order.plannedQuantity)}
                   </td>
                   <td className="tabular px-4 py-3 text-right text-foreground">
                     {formatNumber(order.reportedQuantity)}
-                  </td>
-                  <td className="tabular px-4 py-3 text-right text-muted-foreground">
-                    {formatNumber(order.scrappedQuantity)}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <span
@@ -97,37 +87,12 @@ export function OrdersTable({
                   <td className="px-4 py-3">
                     <StatusBadge status={order.status} />
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-muted">
-                        <div
-                          className={cn(
-                            "h-full rounded-full",
-                            order.progress >= 100 ? "bg-success" : "bg-primary",
-                          )}
-                          style={{ width: `${Math.min(order.progress, 100)}%` }}
-                        />
-                      </div>
-                      <span className="tabular w-12 text-xs text-muted-foreground">
-                        {order.progress.toFixed(1)}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      aria-label={`View details for ${order.orderNumber}`}
-                      className="grid h-7 w-7 place-items-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </td>
                 </tr>
               );
             })}
             {orders.length === 0 && (
               <tr className="border-t border-border">
-                <td colSpan={10} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted-foreground">
                   No production orders match the selected filters.
                 </td>
               </tr>
@@ -155,13 +120,7 @@ export function OrdersTable({
             <span className="tabular px-2 text-xs text-muted-foreground">
               Page {displayPage} of {Math.max(totalPages, 1)}
             </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onNext}
-              disabled={!canNext}
-            >
+            <Button type="button" variant="outline" size="sm" onClick={onNext} disabled={!canNext}>
               Next
               <ChevronRight className="h-4 w-4" />
             </Button>

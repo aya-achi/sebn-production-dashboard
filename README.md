@@ -1,24 +1,55 @@
 # SEBN Production Dashboard
 
-A production monitoring dashboard for the SEBN welding area. Compares planned and reported quantities, tracks backlog, and provides paginated access to individual production orders — all driven from a real MySQL dataset.
+A comprehensive production monitoring dashboard for the SEBN welding area. Tracks planned vs reported quantities, backlog, stock levels, production needs, risk analysis, and provides AI-powered production insights — all driven from a MySQL database.
 
 ---
 
-## V1 Scope
+## Features
 
-| Feature | Description |
-|---|---|
-| KPI cards | Planned Quantity, Reported Quantity, Scrapped Quantity, Backlog, Completion Rate |
-| Date & status filters | Filter all charts and orders by start date, end date, order status, and part number |
-| Reporting-time filter | Filter by WARMUZ reporting time range (both boundaries required together) |
-| Planned vs Reported trend | Daily ComposedChart — grey bars (Planned) + orange line (Reported) |
-| Cumulative Backlog trend | Running backlog AreaChart, floored at zero |
-| Top 10 Parts by Backlog | Horizontal bar chart ranked by remaining quantity |
-| Orders by Status | Donut chart with order counts per status code |
-| Paginated Production Orders | Server-side pagination, 25 rows per page, filters preserved across pages |
-| Data freshness display | Latest reporting timestamp from the database (WARMDA + WARMUZ), not the server clock |
-| 60-second auto-refresh | All dashboard queries refresh automatically while the tab is visible |
-| Manual Refresh button | Triggers an immediate refetch without resetting filters |
+### Dashboard Overview
+- **KPI cards**: Planned Quantity, Reported Quantity, Scrapped Quantity, Backlog, Completion Rate
+- **Date & status filters**: Filter all charts and orders by start date, end date, order status, and part number
+- **Reporting-time filter**: Filter by WARMUZ reporting time range (both boundaries required together)
+- **Planned vs Reported trend**: Daily chart showing planned vs reported quantities over time
+- **Cumulative Backlog trend**: Running backlog area chart, floored at zero
+- **Backlog Pareto chart**: Top parts by backlog concentration
+- **Data freshness display**: Latest reporting timestamp from the database
+- **60-second auto-refresh**: Automatic data refresh while the tab is visible
+- **Manual Refresh button**: Immediate refetch without resetting filters
+
+### Production Orders
+- Paginated production orders table with server-side pagination
+- Filter by date range, status, and part number
+- Displays order number, part number, planned quantity, reported quantity, backlog, and status
+
+### Stock Snapshots
+- Point-in-time warehouse inventory per part number
+- Table showing part number, description, current stock, nominal stock, and status
+- Filter by part number and stock status (below nominal, OK)
+- Stock import functionality with CSV upload and validation
+
+### Production Needs
+- Calculated production needs based on backlog and stock levels
+- Displays immediate need and adjusted need for each part
+- Adjusted need = max(immediate backlog gap, nominal stock gap)
+- Filter by part number and stock status
+
+### Risk Analysis
+- Risk scoring based on backlog coverage, nominal stock gaps, and order complexity
+- Risk levels: LOW, MEDIUM, HIGH, CRITICAL
+- Expandable details showing risk factors, production metrics, and recommendations
+- Filter by part number and risk level
+
+### AI Production Advisor
+- Natural language Q&A for production insights
+- Supported questions:
+  - "Which parts have the largest backlog?"
+  - "Which parts have insufficient stock?"
+  - "Which references need the most attention?"
+  - "Which references have the greatest adjusted need?"
+  - "Summarize planned versus reported production"
+  - "Explain why [part number] has a high risk score"
+- Rule-based analysis using existing production and stock data
 
 ---
 
@@ -157,21 +188,23 @@ npm run build:docker # Node/Nitro production build (used by Docker)
 
 ## Running tests
 
-**Backend (66 tests):**
+**Backend (162 tests):**
 
 ```bash
 cd backend
 .\mvnw.cmd test
 ```
 
-Tests cover: KPI calculation, cumulative backlog formula, reporting-time filter validation, data-freshness service.
+Tests cover: KPI calculation, cumulative backlog formula, reporting-time filter validation, data-freshness service, production planning, risk analysis, stock import, rule engine.
 
-**Frontend (TypeScript check):**
+**Frontend (22 tests):**
 
 ```bash
 cd frontend
-npx tsc --noEmit
+npm test
 ```
+
+Tests cover: status mapping validation.
 
 ---
 
@@ -242,30 +275,14 @@ The cumulative value is floored at zero on each day — negative daily differenc
 
 ---
 
-## Known V1 limitations
+## Known limitations
 
 - `fromTime` / `toTime` filtering is fully wired but excluded rows where `WARMDA` or `WARMUZ` are absent.
 - The `wrangler`/Cloudflare build target was removed; the Docker build uses the Nitro `node-server` preset.
 - No authentication or authorization layer.
 - No real-time WAO synchronization.
-
----
-
-## Version 2 — future scope
-
-Version 2 has not been started. It requires the following inputs to be available before design can begin:
-
-| Input | Description |
-|---|---|
-| Weekly demand | External demand plan per part number per week |
-| Current warehouse stock | Physical inventory counts per PN |
-| Nominal stock levels | Target stock per PN (safety stock, reorder points) |
-| Existing planned quantities | Already-scheduled production (avoid double-counting) |
-| Capacity rules | Available hours, machine constraints, shift structure |
-| Priority rules | Customer priority, urgency tiers |
-| Validation workflow | Who reviews and approves the generated schedule |
-
-Version 2 will suggest a production schedule that bridges the gap between current stock, demand, and nominal levels — but this requires all of the above to be defined and integrated first.
+- Stock snapshots require manual CSV import or API entry.
+- AI Advisor uses rule-based logic, not an external LLM.
 
 ---
 

@@ -179,7 +179,6 @@ export function DashboardFilters({ value, onApply }: Props) {
           Groups stack one per row; sub-grids go two-column at sm.
       */}
       <div className="grid gap-x-6 gap-y-5 xl:grid-cols-[minmax(360px,2fr)_minmax(200px,1fr)_minmax(200px,1fr)_auto]">
-
         {/* ── Period ─────────────────────────────────────────────────────── */}
         <FilterGroup title="Period">
           {/*
@@ -274,7 +273,8 @@ export function DashboardFilters({ value, onApply }: Props) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="ALL">All statuses</SelectItem>
-                  <SelectItem value="TRANSFERRED">New / Transferred</SelectItem>
+                  <SelectItem value="NEW">New</SelectItem>
+                  <SelectItem value="TRANSFERRED">Transferred</SelectItem>
                   <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
                   <SelectItem value="COMPLETED">Completed</SelectItem>
                 </SelectContent>
@@ -321,7 +321,6 @@ export function DashboardFilters({ value, onApply }: Props) {
             <Button onClick={handleApply}>Apply Filters</Button>
           </div>
         </div>
-
       </div>
     </section>
   );

@@ -32,7 +32,11 @@ export function DashboardApiError({ message, onRetry, isRetrying }: DashboardApi
   );
 }
 
-export function DashboardLoadingOverlay({ label = "Loading production data…" }: { label?: string }) {
+export function DashboardLoadingOverlay({
+  label = "Loading production data…",
+}: {
+  label?: string;
+}) {
   return (
     <div className="panel flex items-center justify-center gap-2 px-4 py-8 text-sm text-muted-foreground">
       <Loader2 className="h-4 w-4 animate-spin" />

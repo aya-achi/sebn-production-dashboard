@@ -5,9 +5,11 @@ import { formatNumber } from "@/lib/format";
 import { ChartPanel } from "./ChartPanel";
 
 const COLORS: Record<string, string> = {
-  COMPLETED: "var(--color-success)",
-  IN_PROGRESS: "var(--color-primary)",
+  NEW: "#3B82F6", // blue-500
   TRANSFERRED: "var(--color-warning)",
+  IN_PROGRESS: "var(--color-primary)",
+  COMPLETED: "var(--color-success)",
+  UNKNOWN: "var(--color-muted-foreground)",
 };
 
 export function StatusChart({ data }: { data: OrderStatusCount[] }) {
@@ -30,7 +32,7 @@ export function StatusChart({ data }: { data: OrderStatusCount[] }) {
               strokeWidth={2}
             >
               {chartData.map((entry) => (
-                <Cell key={entry.status} fill={COLORS[entry.status]} />
+                <Cell key={entry.status} fill={COLORS[entry.status] ?? COLORS["UNKNOWN"]} />
               ))}
             </Pie>
             <Tooltip
@@ -59,7 +61,7 @@ export function StatusChart({ data }: { data: OrderStatusCount[] }) {
             <span className="flex min-w-0 items-center gap-2">
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-sm"
-                style={{ background: COLORS[entry.status] }}
+                style={{ background: COLORS[entry.status] ?? COLORS["UNKNOWN"] }}
               />
               <span className="truncate text-muted-foreground">{entry.name}</span>
             </span>

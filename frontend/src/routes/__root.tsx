@@ -80,7 +80,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "SEBN Production Dashboard" },
       {
         name: "description",
-        content: "Production monitoring for the SEBN welding area: planned vs reported quantities and backlog.",
+        content:
+          "Production monitoring for the SEBN welding area: planned vs reported quantities and backlog.",
       },
       { name: "author", content: "SEBN" },
       { property: "og:title", content: "SEBN Production Dashboard" },

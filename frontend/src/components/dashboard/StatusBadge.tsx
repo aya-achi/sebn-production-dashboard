@@ -3,9 +3,11 @@ import type { OrderStatus } from "@/types/order";
 import { cn } from "@/lib/utils";
 
 const styles: Record<OrderStatus, string> = {
-  COMPLETED: "bg-success-soft text-success border-success/25",
-  IN_PROGRESS: "bg-primary-soft text-primary border-primary/25",
+  NEW: "bg-blue-50   text-blue-700   border-blue-200",
   TRANSFERRED: "bg-warning-soft text-warning-foreground border-warning/30",
+  IN_PROGRESS: "bg-primary-soft text-primary border-primary/25",
+  COMPLETED: "bg-success-soft text-success border-success/25",
+  UNKNOWN: "bg-muted text-muted-foreground border-border",
 };
 
 export function StatusBadge({ status }: { status: OrderStatus }) {

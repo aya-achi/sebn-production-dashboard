@@ -4,16 +4,15 @@ import { AlertTriangle, ClipboardList, Gauge, PackageCheck, Trash2 } from "lucid
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
 import { FreshnessBar } from "@/components/dashboard/FreshnessBar";
+import { PlannedVsReportedChart } from "@/components/dashboard/PlannedVsReportedChart";
+import { CumulativeBacklogChart } from "@/components/dashboard/CumulativeBacklogChart";
+import { BacklogParetoChart } from "@/components/dashboard/BacklogParetoChart";
 import {
   ChartsSkeleton,
   DashboardApiError,
   KpiCardsSkeleton,
 } from "@/components/dashboard/DashboardDataState";
 import { KpiCard } from "@/components/dashboard/KpiCard";
-import { BacklogChart } from "@/components/dashboard/BacklogChart";
-import { StatusChart } from "@/components/dashboard/StatusChart";
-import { PlannedVsReportedChart } from "@/components/dashboard/PlannedVsReportedChart";
-import { CumulativeBacklogChart } from "@/components/dashboard/CumulativeBacklogChart";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { formatNumber, formatPercent } from "@/lib/format";
 import { API_ERROR_MESSAGE } from "@/services/api";
@@ -38,24 +37,33 @@ export const Route = createFileRoute("/")({
   component: DashboardPage,
 });
 
+function isGlobalScope(filters: Filters): boolean {
+  return (
+    !filters.startDate &&
+    !filters.endDate &&
+    filters.status === "ALL" &&
+    !filters.partNumber &&
+    !filters.fromTime &&
+    !filters.toTime
+  );
+}
+
 function DashboardPage() {
   const [filters, setFilters] = useState<Filters>(defaultFilters);
   const {
     kpis,
-    statusCounts,
     topBacklog,
     productionTrend,
     backlogTrend,
     freshness,
+    situation,
+    backlogPareto,
     isLoading,
     isFetching,
     error,
     refetch,
   } = useDashboardData(filters);
 
-  // Track when the last successful fetch completed so FreshnessBar can display
-  // "Dashboard refreshed: <time>" — this is the client fetch time, NOT the
-  // dataset timestamp. The dataset timestamp comes from the freshness endpoint.
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
   const wasFetchingRef = useRef(false);
   useEffect(() => {
@@ -66,15 +74,17 @@ function DashboardPage() {
   }, [isFetching, error]);
 
   const errorMessage = error instanceof Error ? error.message : API_ERROR_MESSAGE;
+  const global = isGlobalScope(filters);
 
   return (
     <DashboardShell
       title="Production Overview"
       subtitle="Monitor planned production, reported quantities and backlog in real time."
     >
+      {/* 1. Filters */}
       <DashboardFilters value={filters} onApply={setFilters} />
 
-      {/* Freshness bar: dataset source, latest data timestamp, refresh status */}
+      {/* Freshness bar with Refresh button */}
       <FreshnessBar
         freshness={freshness}
         lastRefreshedAt={lastRefreshedAt}
@@ -93,18 +103,22 @@ function DashboardPage() {
       {isLoading ? (
         <>
           <KpiCardsSkeleton />
-          <div className="grid gap-4 xl:grid-cols-2">
-            <ChartsSkeleton />
-            <ChartsSkeleton />
+          <div className="panel p-4">
+            <div className="h-20 animate-pulse rounded bg-muted" />
           </div>
           <div className="grid gap-4 xl:grid-cols-2">
             <ChartsSkeleton />
             <ChartsSkeleton />
           </div>
+          <div className="grid gap-4 xl:grid-cols-2">
+            <ChartsSkeleton />
+            <ChartsSkeleton />
+          </div>
+          <ChartsSkeleton />
         </>
       ) : kpis ? (
         <>
-          {/* ── KPI cards ────────────────────────────────────────── */}
+          {/* 2. Five KPI cards */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
             <KpiCard
               label="Planned Quantity"
@@ -145,23 +159,27 @@ function DashboardPage() {
             />
           </div>
 
-          {/* ── Primary charts ─────────────────────────────────────── */}
+          {/* 3. Charts: Planned vs Reported | Cumulative Backlog */}
           <div className="grid gap-4 xl:grid-cols-2">
             <PlannedVsReportedChart
               data={productionTrend}
               isLoading={isFetching && productionTrend.length === 0}
+              latestReportingDate={situation?.latestReportingDate}
             />
             <CumulativeBacklogChart
               data={backlogTrend}
               isLoading={isFetching && backlogTrend.length === 0}
+              latestReportingDate={situation?.latestReportingDate}
             />
           </div>
 
-          {/* ── Secondary charts ─────────────────────────────────── */}
-          <div className="grid gap-4 xl:grid-cols-2">
-            <BacklogChart data={topBacklog} />
-            <StatusChart data={statusCounts} />
-          </div>
+          {/* 5. Backlog Pareto / Selected Part Performance */}
+          <BacklogParetoChart
+            data={backlogPareto}
+            topBacklog={topBacklog}
+            filters={filters}
+            isLoading={isFetching && backlogPareto.length === 0 && !filters.partNumber}
+          />
         </>
       ) : null}
     </DashboardShell>

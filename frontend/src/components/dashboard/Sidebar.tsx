@@ -1,9 +1,20 @@
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, ClipboardList, Factory } from "lucide-react";
+import {
+  LayoutDashboard,
+  ClipboardList,
+  Factory,
+  Package,
+  AlertTriangle,
+  Sparkles,
+} from "lucide-react";
 
 const navItems = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
   { to: "/orders", label: "Production Orders", icon: ClipboardList },
+  { to: "/stock", label: "Stock Snapshots", icon: Package },
+  { to: "/production-needs", label: "Production Needs", icon: Factory },
+  { to: "/risk-analysis", label: "Risk Analysis", icon: AlertTriangle },
+  { to: "/advisor", label: "AI Advisor", icon: Sparkles },
 ] as const;
 
 export function Sidebar() {

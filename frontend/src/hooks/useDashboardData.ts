@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  getBacklogPareto,
   getBacklogTrend,
   getDataFreshness,
   getKpis,
   getProductionTrend,
-  getStatusCounts,
   getTopBacklog,
 } from "@/services/dashboardService";
 import { DEFAULT_ORDERS_PAGE_SIZE, getOrders } from "@/services/orderService";
@@ -47,12 +47,6 @@ export function useDashboardData(filters: DashboardFilters) {
     ...sharedOptions,
   });
 
-  const statusQuery = useQuery({
-    queryKey: ["dashboard", "status", ...key],
-    queryFn: () => getStatusCounts(filters),
-    ...sharedOptions,
-  });
-
   const backlogQuery = useQuery({
     queryKey: ["dashboard", "top-backlog", ...key],
     queryFn: () => getTopBacklog(filters),
@@ -78,13 +72,19 @@ export function useDashboardData(filters: DashboardFilters) {
     ...sharedOptions,
   });
 
+  const backlogParetoQuery = useQuery({
+    queryKey: ["dashboard", "backlog-pareto", ...key],
+    queryFn: () => getBacklogPareto(filters),
+    ...sharedOptions,
+  });
+
   const queries = [
     kpisQuery,
-    statusQuery,
     backlogQuery,
     productionTrendQuery,
     backlogTrendQuery,
     freshnessQuery,
+    backlogParetoQuery,
   ];
   // isPending = true only on the very first fetch (no cached data yet).
   // isFetching = true on every fetch including background refreshes.
@@ -96,11 +96,11 @@ export function useDashboardData(filters: DashboardFilters) {
 
   return {
     kpis: kpisQuery.data,
-    statusCounts: statusQuery.data ?? [],
     topBacklog: backlogQuery.data ?? [],
     productionTrend: productionTrendQuery.data ?? [],
     backlogTrend: backlogTrendQuery.data ?? [],
     freshness: freshnessQuery.data ?? null,
+    backlogPareto: backlogParetoQuery.data ?? [],
     isLoading,
     isFetching,
     error,

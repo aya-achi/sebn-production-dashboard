@@ -1,15 +1,13 @@
 import { fetchJson } from "@/services/api";
 import {
-  mapStatusCountFromDto,
+  type BacklogParetoRowDTO,
   type BacklogTrendPoint,
   type DashboardFilters,
   type DashboardKpiDTO,
   type DashboardKpis,
   type DataFreshnessResponse,
-  type OrderStatusCount,
   type PartBacklogDTO,
   type ProductionTrendPoint,
-  type StatusDTO,
   type TopBacklogPart,
 } from "@/types/dashboard";
 import { API_BASE_URL, API_ERROR_MESSAGE, ApiError } from "@/services/api";
@@ -17,13 +15,6 @@ import { API_BASE_URL, API_ERROR_MESSAGE, ApiError } from "@/services/api";
 /** GET /api/dashboard/kpis */
 export function getKpis(filters: DashboardFilters): Promise<DashboardKpis> {
   return fetchJson<DashboardKpiDTO>("/dashboard/kpis", filters);
-}
-
-/** GET /api/dashboard/status */
-export function getStatusCounts(filters: DashboardFilters): Promise<OrderStatusCount[]> {
-  return fetchJson<StatusDTO[]>("/dashboard/status", filters).then((data) =>
-    data.map(mapStatusCountFromDto),
-  );
 }
 
 /** GET /api/dashboard/top-backlog */
@@ -62,4 +53,9 @@ export async function getDataFreshness(): Promise<DataFreshnessResponse> {
     throw new ApiError(API_ERROR_MESSAGE, response.status);
   }
   return response.json() as Promise<DataFreshnessResponse>;
+}
+
+/** GET /api/dashboard/backlog-pareto */
+export function getBacklogPareto(filters: DashboardFilters): Promise<BacklogParetoRowDTO[]> {
+  return fetchJson<BacklogParetoRowDTO[]>("/dashboard/backlog-pareto", filters);
 }

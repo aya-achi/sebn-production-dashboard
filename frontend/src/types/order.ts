@@ -1,6 +1,16 @@
 import { fromApiDate, fromApiStatus } from "@/lib/statusMapping";
 
-export type OrderStatus = "COMPLETED" | "IN_PROGRESS" | "TRANSFERRED";
+/**
+ * Known WASTAT codes:
+ *   10 = New
+ *   15 = Transferred
+ *   30 = In Progress
+ *   50 = Completed
+ *
+ * "UNKNOWN" is used when a code arrives from the API that is not
+ * in the above list, so the application never silently misclassifies it.
+ */
+export type OrderStatus = "NEW" | "TRANSFERRED" | "IN_PROGRESS" | "COMPLETED" | "UNKNOWN";
 
 /** Response item from GET /api/orders */
 export interface OrderDTO {

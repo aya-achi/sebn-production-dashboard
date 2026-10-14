@@ -1,11 +1,9 @@
 import { toApiDate, toApiStatus } from "@/lib/statusMapping";
 import type { DashboardFilters } from "@/types/dashboard";
 
-export const API_BASE_URL =
-  import.meta.env["VITE_API_BASE_URL"] ?? "http://localhost:8080/api";
+export const API_BASE_URL = import.meta.env["VITE_API_BASE_URL"] ?? "http://localhost:8080/api";
 
-export const API_ERROR_MESSAGE =
-  "Unable to connect to the production dashboard API.";
+export const API_ERROR_MESSAGE = "Unable to connect to the production dashboard API.";
 
 export class ApiError extends Error {
   constructor(
@@ -23,7 +21,7 @@ export function buildQueryParams(filters: DashboardFilters): URLSearchParams {
   const startDate = toApiDate(filters.startDate);
   const endDate = toApiDate(filters.endDate);
   const status = toApiStatus(filters.status);
-  const partNumber = filters.partNumber.trim();
+  const partNumber = filters.partNumber?.trim() ?? "";
 
   if (startDate) params.set("startDate", startDate);
   if (endDate) params.set("endDate", endDate);
@@ -41,10 +39,7 @@ export function buildQueryParams(filters: DashboardFilters): URLSearchParams {
   return params;
 }
 
-export async function fetchJson<T>(
-  path: string,
-  filters: DashboardFilters,
-): Promise<T> {
+export async function fetchJson<T>(path: string, filters: DashboardFilters): Promise<T> {
   const params = buildQueryParams(filters);
   const query = params.toString();
   const url = `${API_BASE_URL}${path}${query ? `?${query}` : ""}`;

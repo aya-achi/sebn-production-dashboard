@@ -10,11 +10,20 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdvisorRouteImport } from './routes/advisor'
 import { Route as OrdersRouteImport } from './routes/orders'
+import { Route as ProductionNeedsRouteImport } from './routes/production-needs'
+import { Route as RiskAnalysisRouteImport } from './routes/risk-analysis'
+import { Route as StockRouteImport } from './routes/stock'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdvisorRoute = AdvisorRouteImport.update({
+  id: '/advisor',
+  path: '/advisor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersRoute = OrdersRouteImport.update({
@@ -22,31 +31,81 @@ const OrdersRoute = OrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductionNeedsRoute = ProductionNeedsRouteImport.update({
+  id: '/production-needs',
+  path: '/production-needs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RiskAnalysisRoute = RiskAnalysisRouteImport.update({
+  id: '/risk-analysis',
+  path: '/risk-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StockRoute = StockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/advisor': typeof AdvisorRoute
   '/orders': typeof OrdersRoute
+  '/production-needs': typeof ProductionNeedsRoute
+  '/risk-analysis': typeof RiskAnalysisRoute
+  '/stock': typeof StockRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/advisor': typeof AdvisorRoute
   '/orders': typeof OrdersRoute
+  '/production-needs': typeof ProductionNeedsRoute
+  '/risk-analysis': typeof RiskAnalysisRoute
+  '/stock': typeof StockRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/advisor': typeof AdvisorRoute
   '/orders': typeof OrdersRoute
+  '/production-needs': typeof ProductionNeedsRoute
+  '/risk-analysis': typeof RiskAnalysisRoute
+  '/stock': typeof StockRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/orders'
+  fullPaths:
+    | '/'
+    | '/advisor'
+    | '/orders'
+    | '/production-needs'
+    | '/risk-analysis'
+    | '/stock'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/orders'
-  id: '__root__' | '/' | '/orders'
+  to:
+    | '/'
+    | '/advisor'
+    | '/orders'
+    | '/production-needs'
+    | '/risk-analysis'
+    | '/stock'
+  id:
+    | '__root__'
+    | '/'
+    | '/advisor'
+    | '/orders'
+    | '/production-needs'
+    | '/risk-analysis'
+    | '/stock'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdvisorRoute: typeof AdvisorRoute
   OrdersRoute: typeof OrdersRoute
+  ProductionNeedsRoute: typeof ProductionNeedsRoute
+  RiskAnalysisRoute: typeof RiskAnalysisRoute
+  StockRoute: typeof StockRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +117,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/advisor': {
+      id: '/advisor'
+      path: '/advisor'
+      fullPath: '/advisor'
+      preLoaderRoute: typeof AdvisorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/orders': {
       id: '/orders'
       path: '/orders'
@@ -65,12 +131,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/production-needs': {
+      id: '/production-needs'
+      path: '/production-needs'
+      fullPath: '/production-needs'
+      preLoaderRoute: typeof ProductionNeedsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/risk-analysis': {
+      id: '/risk-analysis'
+      path: '/risk-analysis'
+      fullPath: '/risk-analysis'
+      preLoaderRoute: typeof RiskAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stock': {
+      id: '/stock'
+      path: '/stock'
+      fullPath: '/stock'
+      preLoaderRoute: typeof StockRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdvisorRoute: AdvisorRoute,
   OrdersRoute: OrdersRoute,
+  ProductionNeedsRoute: ProductionNeedsRoute,
+  RiskAnalysisRoute: RiskAnalysisRoute,
+  StockRoute: StockRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

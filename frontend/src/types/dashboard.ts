@@ -33,6 +33,57 @@ export interface DataFreshnessResponse {
   dataMode: "IMPORTED" | "LIVE" | string;
 }
 
+/** GET /api/dashboard/production-situation */
+export interface ProductionSituationDTO {
+  plannedQuantity: number;
+  reportedQuantity: number;
+  backlog: number;
+  completionRate: number;
+  totalOrders: number;
+  overdueOrdersWithBacklog: number;
+  highestBacklogPartNumber: string | null;
+  latestReportingDate: string | null;
+}
+
+/** One bucket in a BacklogAgingDTO */
+export interface AgingBucket {
+  orderCount: number;
+  backlogQuantity: number;
+}
+
+/** GET /api/dashboard/backlog-aging */
+export interface BacklogAgingDTO {
+  referenceDate: string | null;
+  totalOrdersWithBacklog: number;
+  notDue: AgingBucket;
+  overdue1To3Days: AgingBucket;
+  overdue4To7Days: AgingBucket;
+  overdueMoreThan7Days: AgingBucket;
+  unknownDueDate: AgingBucket;
+}
+
+/** One row in GET /api/dashboard/backlog-pareto */
+export interface BacklogParetoRowDTO {
+  partNumber: string;
+  backlog: number;
+  percentage: number;
+  cumulativePercentage: number;
+}
+
+/** One row in GET /api/dashboard/critical-orders */
+export interface CriticalOrderDTO {
+  orderNumber: string;
+  partNumber: string;
+  plannedEndDate: string | null;
+  plannedQuantity: number;
+  reportedQuantity: number;
+  backlog: number;
+  completionRate: number;
+  status: string;
+  daysOverdue: number;
+  overdue: boolean;
+}
+
 /** Response from GET /api/dashboard/kpis */
 export interface DashboardKpiDTO {
   plannedQuantity: number;

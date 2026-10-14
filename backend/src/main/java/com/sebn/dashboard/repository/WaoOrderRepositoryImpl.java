@@ -103,7 +103,17 @@ public class WaoOrderRepositoryImpl implements WaoOrderRepositoryCustom {
         query.multiselect(date.alias("date"), planned.alias("plannedQuantity"), reported.alias("reportedQuantity"));
         query.groupBy(date);
         query.orderBy(cb.asc(date));
-        applyFilter(query, root, cb, filter);
+
+        // Combine the user-facing filter with a validity guard on WAENTE so that rows
+        // with null, empty, or non-eight-digit planned dates never appear as a
+        // null/invalid key in the trend grouping.
+        Predicate userPredicate = WaoOrderSpecifications.buildPredicate(filter, root, cb);
+        Predicate waenteValid   = cb.and(
+                cb.isNotNull(root.get("waente")),
+                cb.notEqual(root.get("waente"), ""),
+                cb.like(root.get("waente"), "________")  // exactly 8 characters via LIKE pattern
+        );
+        query.where(cb.and(userPredicate, waenteValid));
 
         return entityManager.createQuery(query).getResultList().stream()
                 .map(tuple -> (WaoOrderRepository.DailyProductionProjection) new DailyProductionView(

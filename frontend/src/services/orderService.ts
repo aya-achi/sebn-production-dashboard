@@ -1,9 +1,5 @@
 import { ApiError, API_BASE_URL, API_ERROR_MESSAGE, buildQueryParams } from "@/services/api";
-import {
-  mapPagedOrdersFromDto,
-  type PagedOrders,
-  type PagedOrdersDTO,
-} from "@/types/order";
+import { mapPagedOrdersFromDto, type PagedOrders, type PagedOrdersDTO } from "@/types/order";
 import type { DashboardFilters } from "@/types/dashboard";
 
 export const DEFAULT_ORDERS_PAGE_SIZE = 25;

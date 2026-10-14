@@ -2,10 +2,7 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { DashboardFilters } from "@/components/dashboard/DashboardFilters";
-import {
-  DashboardApiError,
-  OrdersTableSkeleton,
-} from "@/components/dashboard/DashboardDataState";
+import { DashboardApiError, OrdersTableSkeleton } from "@/components/dashboard/DashboardDataState";
 import { OrdersTable } from "@/components/dashboard/OrdersTable";
 import { useOrdersData } from "@/hooks/useDashboardData";
 import { API_ERROR_MESSAGE } from "@/services/api";
@@ -38,8 +35,7 @@ function OrdersPage() {
   const { orders, totalElements, totalPages, isLoading, isFetching, error, refetch } =
     useOrdersData(filters, page, DEFAULT_ORDERS_PAGE_SIZE);
 
-  const errorMessage =
-    error instanceof Error ? error.message : API_ERROR_MESSAGE;
+  const errorMessage = error instanceof Error ? error.message : API_ERROR_MESSAGE;
 
   const handleApplyFilters = (next: Filters) => {
     setFilters(next);

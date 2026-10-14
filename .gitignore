@@ -9,6 +9,12 @@
 docker/mysql/init/*.sql
 # keep the placeholder that marks the directory in Git
 !docker/mysql/init/.gitkeep
+# allow schema-only migration scripts (not data dumps)
+!docker/mysql/init/sebn_phase2_schema.sql
+!docker/mysql/init/sebn_stock_snapshots.sql
+
+# ── CSV data files (synthetic or sample data) ───────────────────────────────────
+*.csv
 
 # ── Frontend build outputs ────────────────────────────────────────────────────
 frontend/node_modules/
@@ -45,3 +51,11 @@ yarn-error.log*
 *.backup
 tmp/
 temp/
+
+
+# ── Python scripts (local utilities) ───────────────────────────────────────
+*.py
+
+# Private SEBN stock data
+improved_stock_snapshots.csv
+synthetic_stock_snapshots.csv

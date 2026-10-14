@@ -69,4 +69,24 @@ public interface DataFreshnessRepository extends JpaRepository<WaoOrder, Integer
               AND WAAEDA <> '0'
             """, nativeQuery = true)
     String findLatestOrderModificationDate();
+
+    /**
+     * Returns the reference date for backlog aging: the maximum valid WARMDA
+     * (reporting date) present in the dataset, as a YYYYMMDD string.
+     *
+     * <p>This is intentionally NOT the server's wall-clock date. Using the
+     * latest reporting date keeps aging buckets stable and reproducible.
+     *
+     * @return YYYYMMDD string such as {@code "20260804"}, or {@code null}
+     *         when no valid WARMDA exists.
+     */
+    @Query(value = """
+            SELECT MAX(WARMDA)
+            FROM wao_orders
+            WHERE WARMDA IS NOT NULL
+              AND WARMDA <> ''
+              AND WARMDA <> '0'
+              AND WARMDA REGEXP '^[0-9]{8}$'
+            """, nativeQuery = true)
+    String findLatestReportingDate();
 }
