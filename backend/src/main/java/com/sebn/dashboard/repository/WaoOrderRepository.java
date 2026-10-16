@@ -36,9 +36,9 @@ public interface WaoOrderRepository
     BigDecimal getTotalScrappedQuantity();
 
     /**
-     * Aggregate backlog: SUM(WAURMG - WAGFMG) — unfiltered.
+     * Aggregate backlog: SUM(max(0, WAURMG - WAGFMG)) excluding completed orders (status != 50).
      */
-    @Query("SELECT COALESCE(SUM(w.waurmg - w.wagfmg), 0) FROM WaoOrder w")
+    @Query("SELECT COALESCE(SUM(CASE WHEN w.waurmg - w.wagfmg > 0 THEN w.waurmg - w.wagfmg ELSE 0 END), 0) FROM WaoOrder w WHERE w.wastat <> '50'")
     BigDecimal getBacklog();
 
     /**

@@ -73,7 +73,14 @@ public class WaoOrderRepositoryImpl implements WaoOrderRepositoryCustom {
         query.multiselect(partNumber.alias("partNumber"), backlog.alias("backlog"));
         query.groupBy(partNumber);
         query.orderBy(cb.desc(backlog));
-        applyFilter(query, root, cb, filter);
+
+        // Apply user filter
+        Predicate userPredicate = WaoOrderSpecifications.buildPredicate(filter, root, cb);
+        // Exclude completed orders (status 50) for backlog calculations only when no status filter is specified
+        Predicate finalPredicate = (filter == null || filter.status() == null)
+                ? cb.and(userPredicate, cb.notEqual(root.get("wastat"), "50"))
+                : userPredicate;
+        query.where(finalPredicate);
 
         var typedQuery = entityManager.createQuery(query);
         if (pageable.isPaged()) {

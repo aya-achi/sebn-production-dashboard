@@ -120,16 +120,18 @@ public class ProductionAdvisorService {
     }
 
     private AdvisorResponseDTO getInsufficientStockParts() {
-        List<SebnStockSnapshot> snapshots = stockSnapshotRepository.findAll().stream()
+        // Use latest snapshot per part to avoid aggregating historical data
+        List<SebnStockSnapshot> latestSnapshots = stockSnapshotRepository.findLatestSnapshotPerPart();
+
+        List<SebnStockSnapshot> insufficientStock = latestSnapshots.stream()
             .filter(s -> s.getNominalStock() != null && s.getCurrentStock().compareTo(s.getNominalStock()) < 0)
-            .sorted(Comparator.comparingDouble(s -> {
-                BigDecimal gap = s.getNominalStock().subtract(s.getCurrentStock());
-                return gap.doubleValue() / Math.max(1.0, s.getNominalStock().doubleValue());
-            }))
+            .sorted(Comparator
+                .comparing((SebnStockSnapshot s) -> s.getNominalStock().subtract(s.getCurrentStock()), Comparator.reverseOrder())
+                .thenComparing(SebnStockSnapshot::getPartNumber))
             .limit(5)
             .toList();
 
-        if (snapshots.isEmpty()) {
+        if (insufficientStock.isEmpty()) {
             return new AdvisorResponseDTO(
                 "All parts currently meet or exceed their nominal stock levels.",
                 ADVISOR_TYPE,
@@ -140,8 +142,8 @@ public class ProductionAdvisorService {
 
         StringBuilder answer = new StringBuilder("The parts with insufficient stock relative to nominal are:\n\n");
 
-        for (int i = 0; i < snapshots.size(); i++) {
-            SebnStockSnapshot s = snapshots.get(i);
+        for (int i = 0; i < insufficientStock.size(); i++) {
+            SebnStockSnapshot s = insufficientStock.get(i);
             BigDecimal gap = s.getNominalStock().subtract(s.getCurrentStock());
             double gapPercent = gap.doubleValue() / s.getNominalStock().doubleValue() * 100;
             answer.append(String.format("%d. %s: Current %,d / Nominal %,d (%.1f%% below)\n",

@@ -242,6 +242,7 @@ public interface BacklogRepository extends JpaRepository<WaoOrder, Integer> {
               AND (:endDate    IS NULL OR WAENTE <= :endDate)
               AND (:status     IS NULL OR WASTAT = :status)
               AND (:partNumber IS NULL OR LOWER(WATENR) LIKE LOWER(CONCAT('%', :partNumber, '%')))
+              AND WASTAT <> '50'
             GROUP BY WATENR
             HAVING GREATEST(0, COALESCE(SUM(WAURMG), 0) - COALESCE(SUM(WAGFMG), 0)) > 0
             ORDER BY partBacklog DESC, WATENR ASC

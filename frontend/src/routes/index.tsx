@@ -56,13 +56,16 @@ function DashboardPage() {
     productionTrend,
     backlogTrend,
     freshness,
-    situation,
     backlogPareto,
     isLoading,
     isFetching,
     error,
     refetch,
   } = useDashboardData(filters);
+
+  // situation is not yet returned by useDashboardData.
+  // The charts accept an optional latestReportingDate prop; pass undefined for now.
+  const situationReportingDate: string | null | undefined = undefined;
 
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
   const wasFetchingRef = useRef(false);
@@ -164,12 +167,12 @@ function DashboardPage() {
             <PlannedVsReportedChart
               data={productionTrend}
               isLoading={isFetching && productionTrend.length === 0}
-              latestReportingDate={situation?.latestReportingDate}
+              latestReportingDate={situationReportingDate}
             />
             <CumulativeBacklogChart
               data={backlogTrend}
               isLoading={isFetching && backlogTrend.length === 0}
-              latestReportingDate={situation?.latestReportingDate}
+              latestReportingDate={situationReportingDate}
             />
           </div>
 

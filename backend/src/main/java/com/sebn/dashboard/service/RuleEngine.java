@@ -175,7 +175,7 @@ public class RuleEngine {
             return "LOW";
         } else if (score <= 50) {
             return "MEDIUM";
-        } else if (score <= 75) {
+        } else if (score < 75) {
             return "HIGH";
         } else {
             return "CRITICAL";

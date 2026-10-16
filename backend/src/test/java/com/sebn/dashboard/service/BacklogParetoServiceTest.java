@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
  *
  * Pareto rules under test:
  *  - Group by part number; each backlog = MAX(0, SUM(WAURMG) − SUM(WAGFMG))
+ *  - Exclude completed orders (status 50)
  *  - Sort by backlog descending, part number ascending as tie-breaker
  *  - Exclude zero-backlog part numbers
  *  - Individual percentage = backlog / sumOfPositiveBacklogs × 100 (2 dp)

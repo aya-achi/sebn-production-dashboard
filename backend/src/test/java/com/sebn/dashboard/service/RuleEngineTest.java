@@ -126,7 +126,48 @@ class RuleEngineTest {
         );
 
         assertTrue(score.getRiskScore() >= 70);
-        assertEquals("HIGH", score.getRiskLevel());
+        // With the new threshold, score 75 is CRITICAL
+        assertEquals("CRITICAL", score.getRiskLevel());
+    }
+
+    @Test
+    void testCriticalLevelReachable() {
+        // Maximum possible score: 30 (backlog) + 20 (nominal gap) + 25 (orders) = 75
+        // CRITICAL should be reachable at score 75
+        RiskScoreDTO score = ruleEngine.calculateRiskScore(
+                "PART-CRITICAL",
+                "Critical Part",
+                new BigDecimal("10000"),  // High backlog
+                BigDecimal.ZERO,          // No stock
+                new BigDecimal("10000"),  // High nominal gap
+                30,                       // Many orders (>20 gives 25 points)
+                LocalDate.now().minusDays(10),
+                false,
+                "MANUAL"
+        );
+
+        // Score should be exactly 75 (max possible)
+        assertEquals(75.0, score.getRiskScore(), 0.01);
+        // CRITICAL level should be reachable at 75
+        assertEquals("CRITICAL", score.getRiskLevel());
+    }
+
+    @Test
+    void testRiskLevelBoundaries() {
+        // Test boundary at 75 (HIGH -> CRITICAL)
+        RiskScoreDTO at75 = ruleEngine.calculateRiskScore(
+                "PART-BOUNDARY-75",
+                "Boundary 75",
+                new BigDecimal("10000"),
+                BigDecimal.ZERO,
+                new BigDecimal("10000"),
+                30,
+                LocalDate.now().minusDays(10),
+                false,
+                "MANUAL"
+        );
+        assertEquals(75.0, at75.getRiskScore(), 0.01);
+        assertEquals("CRITICAL", at75.getRiskLevel());
     }
 
     @Test

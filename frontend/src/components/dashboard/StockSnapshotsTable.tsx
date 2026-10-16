@@ -179,7 +179,7 @@ export function StockSnapshotsTable({ snapshots, isLoading, onRefresh }: StockSn
                           isBelowNominal ? "text-critical" : "text-foreground",
                         )}
                       >
-                        {formatNumber(snap.nominalStock)}
+                        {snap.nominalStock != null ? formatNumber(snap.nominalStock) : "—"}
                       </span>
                     )}
                   </td>

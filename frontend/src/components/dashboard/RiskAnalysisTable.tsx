@@ -241,7 +241,7 @@ export function RiskAnalysisTable({ riskScores, isLoading, onRefresh }: RiskAnal
                     </span>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">
-                    {risk.factors.length > 0 ? getFactorLabel(risk.factors[0].name) : "-"}
+                    {risk.factors && risk.factors.length > 0 ? getFactorLabel(risk.factors[0]?.name ?? "") : "-"}
                   </td>
                   <td className="px-4 py-3">
                     <Button
