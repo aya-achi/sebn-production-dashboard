@@ -63,9 +63,11 @@ function DashboardPage() {
     refetch,
   } = useDashboardData(filters);
 
-  // situation is not yet returned by useDashboardData.
-  // The charts accept an optional latestReportingDate prop; pass undefined for now.
-  const situationReportingDate: string | null | undefined = undefined;
+  // situationReportingDate: the date-only part of the latest reporting timestamp
+  // (WARMDA field, YYYYMMDD via ISO slice) passed to chart footnotes.
+  // latestReportedAt format is "2026-08-04T15:58:24"; slice(0,10) gives "2026-08-04"
+  // which formatDate() accepts (matches ^\d{4}-\d{2}-\d{2}$).
+  const situationReportingDate = freshness?.latestReportedAt?.slice(0, 10) ?? undefined;
 
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
   const wasFetchingRef = useRef(false);

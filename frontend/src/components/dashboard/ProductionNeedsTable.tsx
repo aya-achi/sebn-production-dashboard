@@ -144,6 +144,7 @@ export function ProductionNeedsTable({ needs, isLoading, onRefresh }: Production
               <th className="px-4 py-2.5 text-right font-semibold">Current Stock</th>
               <th className="px-4 py-2.5 text-right font-semibold">Nominal Stock</th>
               <th className="px-4 py-2.5 text-right font-semibold">Backlog</th>
+              <th className="px-4 py-2.5 text-right font-semibold">Immediate Need</th>
               <th className="px-4 py-2.5 text-right font-semibold">Adjusted Need</th>
             </tr>
           </thead>
@@ -185,6 +186,16 @@ export function ProductionNeedsTable({ needs, isLoading, onRefresh }: Production
                     <span
                       className={cn(
                         "tabular font-semibold",
+                        need.immediateNeed > 0 ? "text-critical" : "text-muted-foreground",
+                      )}
+                    >
+                      {formatNumber(need.immediateNeed)}
+                    </span>
+                  </td>
+                  <td className="tabular px-4 py-3 text-right">
+                    <span
+                      className={cn(
+                        "tabular font-semibold",
                         hasAdjustedNeed ? "text-warning" : "text-muted-foreground",
                       )}
                     >
@@ -196,7 +207,7 @@ export function ProductionNeedsTable({ needs, isLoading, onRefresh }: Production
             })}
             {filteredNeeds.length === 0 && (
               <tr className="border-t border-border">
-                <td colSpan={6} className="px-4 py-10 text-center text-sm text-muted-foreground">
+                <td colSpan={7} className="px-4 py-10 text-center text-sm text-muted-foreground">
                   {needs.length === 0
                     ? "No production needs available. This may indicate no open orders exist."
                     : "No production needs match the selected filters."}
