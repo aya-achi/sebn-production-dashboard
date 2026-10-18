@@ -141,33 +141,41 @@ public class BacklogInsightsService {
      * 80% of the total positive backlog, capped at 30 rows.
      *
      * <p><strong>Denominator:</strong> the sum of positive part-number backlogs
-     * computed independently. This may differ from the global KPI backlog because
-     * each PN's negative difference is clamped to zero before summing.
+     * across ALL part numbers in the scope (not just the top 30). This may differ
+     * from the global KPI backlog because each PN's negative difference is clamped
+     * to zero before summing.
      *
-     * <p>Calculation steps (all in Java, after MySQL returns the pre-sorted rows):
+     * <p>Calculation steps:
      * <ol>
-     *   <li>Sum all positive PN backlogs → denominator.</li>
-     *   <li>Compute each PN's individual percentage = backlog / denominator × 100.</li>
+     *   <li>Query the global positive backlog sum across all PNs in scope.</li>
+     *   <li>Fetch the top 30 PNs by backlog descending (pre-sorted by MySQL).</li>
+     *   <li>Compute each PN's individual percentage = backlog / globalSum × 100.</li>
      *   <li>Accumulate a running sum; keep rows until cumulative ≥ 80.</li>
      *   <li>Always include the row that first crosses the threshold.</li>
      * </ol>
+     *
+     * <p><strong>Important:</strong> The 30-row limit applies only to the displayed
+     * rows, not to the denominator. The cumulative percentage may therefore be
+     * less than 100% if the remaining PNs contribute to the global backlog.
      */
     public List<BacklogParetoRowDTO> getBacklogPareto(DashboardFilter filter) {
         DashboardFilter f = normalize(filter);
 
+        // Step 1: compute denominator — sum of ALL positive PN backlogs in scope
+        BigDecimal denominator = backlogRepository.findGlobalPositiveBacklogSum(
+                f.startDate(), f.endDate(), f.status(), f.partNumber());
+
+        if (denominator == null || denominator.compareTo(BigDecimal.ZERO) == 0) {
+            return List.of();
+        }
+
+        // Step 2: fetch top 30 PNs by backlog (pre-sorted by MySQL)
         List<Object[]> rows = backlogRepository.findBacklogParetoRows(
                 f.startDate(), f.endDate(), f.status(), f.partNumber());
 
         if (rows.isEmpty()) return List.of();
 
-        // Step 1: compute denominator — sum of all positive PN backlogs in the resultset
-        BigDecimal denominator = rows.stream()
-                .map(r -> toBigDecimal(r, 1))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        if (denominator.compareTo(BigDecimal.ZERO) == 0) return List.of();
-
-        // Step 2: build Pareto rows with running cumulative percentage
+        // Step 3: build Pareto rows with running cumulative percentage
         List<BacklogParetoRowDTO> result = new ArrayList<>();
         BigDecimal cumulative = BigDecimal.ZERO;
         final BigDecimal THRESHOLD = new BigDecimal("80.00");

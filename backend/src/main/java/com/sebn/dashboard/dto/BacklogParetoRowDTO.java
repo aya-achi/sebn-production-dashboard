@@ -9,10 +9,16 @@ import lombok.Value;
  * One row in the Backlog Pareto response.
  *
  * <p><strong>Denominator note:</strong> The Pareto percentages are calculated
- * against the <em>sum of positive part-number backlogs</em>.  Because each
- * part-number backlog is clamped individually at zero before summing, this
- * total may differ from the global backlog KPI (which clamps the aggregate
- * planned − reported difference once at the end).
+ * against the <em>sum of positive part-number backlogs across ALL part numbers
+ * in the active scope</em>.  Because each part-number backlog is clamped
+ * individually at zero before summing, this total may differ from the global
+ * backlog KPI (which clamps the aggregate planned − reported difference once
+ * at the end).
+ *
+ * <p>The chart displays only the top 30 part numbers by backlog, but the
+ * denominator includes all eligible part numbers. Therefore, the cumulative
+ * percentage may be less than 100% if the remaining part numbers contribute
+ * to the global backlog.
  */
 @Value
 @Builder

@@ -223,6 +223,33 @@ public interface BacklogRepository extends JpaRepository<WaoOrder, Integer> {
     // ── Backlog Pareto ────────────────────────────────────────────────────────
 
     /**
+     * Returns the sum of positive backlog across ALL part numbers in the scope.
+     * This is used as the denominator for Pareto percentage calculations.
+     * Unlike findBacklogParetoRows, this query has no LIMIT and returns a single
+     * aggregate value representing the global positive backlog.
+     */
+    @Query(value = """
+            SELECT COALESCE(SUM(part_backlog), 0)
+            FROM (
+                SELECT
+                    GREATEST(0, COALESCE(SUM(WAURMG), 0) - COALESCE(SUM(WAGFMG), 0)) AS part_backlog
+                FROM wao_orders
+                WHERE (:startDate  IS NULL OR WAENTE >= :startDate)
+                  AND (:endDate    IS NULL OR WAENTE <= :endDate)
+                  AND (:status     IS NULL OR WASTAT = :status)
+                  AND (:partNumber IS NULL OR LOWER(WATENR) LIKE LOWER(CONCAT('%', :partNumber, '%')))
+                  AND WASTAT <> '50'
+                GROUP BY WATENR
+                HAVING GREATEST(0, COALESCE(SUM(WAURMG), 0) - COALESCE(SUM(WAGFMG), 0)) > 0
+            ) AS subquery
+            """, nativeQuery = true)
+    BigDecimal findGlobalPositiveBacklogSum(
+            @Param("startDate")  String startDate,
+            @Param("endDate")    String endDate,
+            @Param("status")     String status,
+            @Param("partNumber") String partNumber);
+
+    /**
      * Returns part-number rows sorted by backlog descending with part-number
      * ascending as a stable tie-breaker.  Rows with zero or negative backlog
      * are excluded at SQL level.

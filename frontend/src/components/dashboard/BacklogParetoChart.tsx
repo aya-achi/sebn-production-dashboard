@@ -135,7 +135,7 @@ export function BacklogParetoChart({ data, topBacklog, filters, isLoading }: Pro
     return (
       <ChartPanel
         title="Backlog Pareto by Part Number"
-        description="Part Numbers contributing to 80% of the positive backlog"
+        description="Top 30 parts by backlog. Percentages relative to global positive backlog."
       >
         <div className="space-y-3">
           <Skeleton className="h-4 w-40" />
@@ -150,7 +150,7 @@ export function BacklogParetoChart({ data, topBacklog, filters, isLoading }: Pro
     return (
       <ChartPanel
         title="Backlog Pareto by Part Number"
-        description="Part Numbers contributing to 80% of the positive backlog"
+        description="Top 30 parts by backlog. Percentages relative to global positive backlog."
       >
         <EmptyState />
       </ChartPanel>
@@ -163,7 +163,7 @@ export function BacklogParetoChart({ data, topBacklog, filters, isLoading }: Pro
   return (
     <ChartPanel
       title="Backlog Pareto by Part Number"
-      description="Part Numbers contributing to 80% of the positive backlog"
+      description="Top 30 parts by backlog. Percentages relative to global positive backlog."
     >
       <div className="h-[320px]">
         <ResponsiveContainer width="100%" height="100%">
@@ -214,7 +214,7 @@ export function BacklogParetoChart({ data, topBacklog, filters, isLoading }: Pro
               formatter={(value: number, name: string) => {
                 if (name === "backlog") return [formatNumber(value), "Backlog"];
                 if (name === "cumulativePercentage")
-                  return [`${value.toFixed(2)}%`, "Cumulative %"];
+                  return [`${value.toFixed(2)}%`, "Cumulative % of global backlog"];
                 return [value, name];
               }}
               labelFormatter={(label) => `Part: ${label}`}
@@ -224,7 +224,7 @@ export function BacklogParetoChart({ data, topBacklog, filters, isLoading }: Pro
               iconSize={8}
               formatter={(name: string) => (
                 <span style={{ fontSize: 11, color: "var(--color-muted-foreground)" }}>
-                  {name === "backlog" ? "Backlog Qty" : "Cumulative %"}
+                  {name === "backlog" ? "Backlog Qty" : "Cumulative % of global"}
                 </span>
               )}
             />
@@ -267,7 +267,8 @@ export function BacklogParetoChart({ data, topBacklog, filters, isLoading }: Pro
 
       {/* Individual percentage tooltip-style legend */}
       <p className="mt-1 text-[11px] text-muted-foreground">
-        {data.length} part{data.length !== 1 ? "s" : ""} account for ≥80% of the positive backlog.
+        {data.length} part{data.length !== 1 ? "s" : ""} shown (top 30 by backlog).
+        Percentages are relative to the global positive backlog.
         Cumulative %: {data.at(-1)?.cumulativePercentage?.toFixed(2) ?? "—"}%
       </p>
     </ChartPanel>

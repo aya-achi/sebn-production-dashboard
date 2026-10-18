@@ -31,10 +31,11 @@ import static org.mockito.Mockito.when;
  *  - Exclude completed orders (status 50)
  *  - Sort by backlog descending, part number ascending as tie-breaker
  *  - Exclude zero-backlog part numbers
- *  - Individual percentage = backlog / sumOfPositiveBacklogs × 100 (2 dp)
+ *  - Individual percentage = backlog / GLOBAL sum of positive backlogs × 100 (2 dp)
+ *  - The denominator includes ALL part numbers in scope, not just the top 30
  *  - Cumulative percentage accumulates in sort order
  *  - Stop when cumulative >= 80 (always include the crossing row)
- *  - Cap at 30 rows maximum
+ *  - Cap at 30 rows maximum (display limit only, not denominator limit)
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -64,6 +65,7 @@ class BacklogParetoServiceTest {
         when(backlogRepository.countUnknownDueDate(any(), any(), any(), any())).thenReturn(emptyRow());
         when(backlogRepository.findCriticalOrders(any(), any(), any(), any(), any(), anyInt())).thenReturn(List.of());
         // Default Pareto: empty
+        when(backlogRepository.findGlobalPositiveBacklogSum(any(), any(), any(), any())).thenReturn(BigDecimal.ZERO);
         when(backlogRepository.findBacklogParetoRows(any(), any(), any(), any())).thenReturn(List.of());
     }
 
@@ -71,6 +73,8 @@ class BacklogParetoServiceTest {
 
     @Test
     void emptyRepository_returnsEmptyList() {
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(BigDecimal.ZERO);
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(List.of());
 
@@ -79,11 +83,12 @@ class BacklogParetoServiceTest {
 
     @Test
     void zeroDenominator_returnsEmptyList() {
-        // Even if a row is returned by the repository, if backlog=0 denominator=0
+        // Global sum is 0 → must not divide → return empty
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(BigDecimal.ZERO);
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("PN_A", bd(0))));
 
-        // denominator is 0 → must not divide → return empty
         assertThat(service.getBacklogPareto(DashboardFilter.empty())).isEmpty();
     }
 
@@ -91,6 +96,8 @@ class BacklogParetoServiceTest {
 
     @Test
     void singlePartNumber_cumulative100Percent() {
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(1000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("WHT001", bd(1000))));
 
@@ -109,6 +116,8 @@ class BacklogParetoServiceTest {
     @Test
     void twoPartsEqualBacklog_stableAlphabeticTieTieBreak() {
         // The SQL sorts by backlog DESC, WATENR ASC — the service receives them already sorted
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(1000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("PN_A", bd(500)), row("PN_B", bd(500))));
 
@@ -120,6 +129,8 @@ class BacklogParetoServiceTest {
 
     @Test
     void descendingBacklogOrder_largestFirst() {
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(1600));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("BIG", bd(900)), row("MED", bd(600)), row("SML", bd(100))));
 
@@ -133,6 +144,8 @@ class BacklogParetoServiceTest {
     @Test
     void individualPercentage_calculatedCorrectly() {
         // 500 / 2000 = 25%, 1500 / 2000 = 75%
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(2000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("LARGE", bd(1500)), row("SMALL", bd(500))));
 
@@ -148,6 +161,8 @@ class BacklogParetoServiceTest {
     void cumulativePercentage_accumulates() {
         // 1000 + 500 + 500 = 2000 total
         // PN1 = 50%, PN2 = 25% (cum=75%), PN3 = 25% (cum=100%)
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(2000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("PN1", bd(1000)), row("PN2", bd(500)), row("PN3", bd(500))));
 
@@ -163,6 +178,8 @@ class BacklogParetoServiceTest {
     @Test
     void rowCrossing80_isIncluded() {
         // PN1=60%, PN2=20% (cumulative=80% exactly) → both returned
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(1000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("PN1", bd(600)), row("PN2", bd(200)), row("PN3", bd(200))));
 
@@ -176,6 +193,8 @@ class BacklogParetoServiceTest {
     @Test
     void rowCrossing80_exactBoundary_includesThresholdRow() {
         // Two equal parts at 50% each: first row = 50% (not enough), second = 100% → both
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(2000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("PN1", bd(1000)), row("PN2", bd(1000))));
 
@@ -187,6 +206,8 @@ class BacklogParetoServiceTest {
     @Test
     void firstRowAlreadyExceeds80_onlyOneRowReturned() {
         // One dominant PN at 90% of total; rest is one small PN
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(10000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("DOMINANT", bd(9000)), row("MINOR", bd(1000))));
 
@@ -208,6 +229,8 @@ class BacklogParetoServiceTest {
         for (int i = 1; i <= 30; i++) {
             manyRows.add(row("PN_" + String.format("%02d", i), bd(100)));
         }
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(3000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(manyRows);
 
@@ -217,11 +240,55 @@ class BacklogParetoServiceTest {
         assertThat(result.get(result.size() - 1).getCumulativePercentage().compareTo(new BigDecimal("80"))).isGreaterThanOrEqualTo(0);
     }
 
+    // ── Global denominator vs top-30 subset ─────────────────────────────────────
+
+    @Test
+    void percentagesUseGlobalDenominator_notTop30Subset() {
+        // Global sum = 10,000 (100 PNs)
+        // Top 30 subset sum = 3,000
+        // First PN in top 30 = 500 → should be 5% of global, not 16.67% of subset
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(10000));
+        when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(rows(row("PN_001", bd(500)), row("PN_002", bd(400))));
+
+        List<BacklogParetoRowDTO> result = service.getBacklogPareto(DashboardFilter.empty());
+
+        // 500 / 10000 = 5%, 400 / 10000 = 4%
+        assertThat(result.get(0).getPercentage()).isEqualByComparingTo("5.00");
+        assertThat(result.get(1).getPercentage()).isEqualByComparingTo("4.00");
+        // Cumulative = 9%, not 100%
+        assertThat(result.get(1).getCumulativePercentage()).isEqualByComparingTo("9.00");
+    }
+
+    @Test
+    void cumulativeLessThan100Percent_whenRemainingPnsContribute() {
+        // Global sum = 50,000 (many PNs)
+        // Top 30 displayed sum = 10,000
+        // Cumulative should be 20% of global, not forced to 100%
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(50000));
+        when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(rows(row("PN_001", bd(5000)), row("PN_002", bd(3000)), row("PN_003", bd(2000))));
+
+        List<BacklogParetoRowDTO> result = service.getBacklogPareto(DashboardFilter.empty());
+
+        // 5000/50000=10%, 3000/50000=6%, 2000/50000=4%
+        assertThat(result.get(0).getPercentage()).isEqualByComparingTo("10.00");
+        assertThat(result.get(1).getPercentage()).isEqualByComparingTo("6.00");
+        assertThat(result.get(2).getPercentage()).isEqualByComparingTo("4.00");
+        // Cumulative = 20%, which is < 80% so all 3 rows returned
+        assertThat(result).hasSize(3);
+        assertThat(result.get(2).getCumulativePercentage()).isEqualByComparingTo("20.00");
+    }
+
     // ── Filter propagation ───────────────────────────────────────────────────
 
     @Test
     void filtersPropagated_toRepository() {
         DashboardFilter filter = new DashboardFilter("20260701", "20260731", "50", "WHT003013", null, null);
+        when(backlogRepository.findGlobalPositiveBacklogSum("20260701", "20260731", "50", "WHT003013"))
+                .thenReturn(bd(5000));
         when(backlogRepository.findBacklogParetoRows("20260701", "20260731", "50", "WHT003013"))
                 .thenReturn(rows(row("WHT003013", bd(5000))));
 
@@ -232,6 +299,8 @@ class BacklogParetoServiceTest {
 
     @Test
     void nullFilter_treatedAsEmpty() {
+        when(backlogRepository.findGlobalPositiveBacklogSum(isNull(), isNull(), isNull(), isNull()))
+                .thenReturn(bd(1000));
         when(backlogRepository.findBacklogParetoRows(isNull(), isNull(), isNull(), isNull()))
                 .thenReturn(rows(row("PN_A", bd(1000))));
 
